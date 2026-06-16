@@ -346,6 +346,15 @@ def main():
     # 分类
     categories = classify_items(all_items)
 
+    # 保存到数据库
+    from db import save_items, get_stats
+    total_saved = 0
+    for cat_key, cat_items in categories.items():
+        saved, _ = save_items(cat_items, category=cat_key)
+        total_saved += saved
+    stats = get_stats()
+    print(f"💾 数据库: 本次新增 {total_saved} 条，今日共 {stats['total']} 条")
+
     # 生成简报
     briefing = format_briefing(categories)
 

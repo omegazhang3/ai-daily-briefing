@@ -2,7 +2,7 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-每日 AI 信息早报 — 6 个信源采集，4 个维度输出，互相补盲。
+每日 AI 信息早报 — 6 个信源采集，4 个维度输出，互相补盲。Web 界面 + 命令行 + SQLite 存储。
 
 ## 信源
 
@@ -31,7 +31,13 @@
 论文 (arXiv)                       → 前沿研究方向
 ```
 
-四个维度互相补盲，避免单一信源的信息茧房。
+## 功能特性
+
+- **Web 界面** — 深色主题，一键采集，按日期/分类浏览
+- **命令行** — 终端直接运行，输出 Markdown
+- **SQLite** — 自动去重，历史查询，趋势分析
+- **6 个信源** — 英文媒体 + 中文媒体 + 社区 + 论文
+- **定时推送** — 通过 Hermes Agent 每天推送到 Telegram
 
 ## 安装
 
@@ -45,33 +51,52 @@ cp .env.example .env  # 编辑 .env 配置
 
 ## 配置 (.env)
 
-所有可配置项在 `.env` 文件中：
-
 ```bash
-# 推送目标 (Hermes Agent delivery target)
-DELIVERY_TARGET=telegram:omega34
-
-# 推送时间 (UTC cron 格式)
-# 北京时间 07:00 = UTC 23:00
-CRON_SCHEDULE=0 23 * * *
-
-# 每个源最大条数
-MAX_ITEMS_PER_SOURCE=10
-
-# 回溯小时数 (抓取最近 N 小时的内容)
-HOURS_LOOKBACK=28
+DELIVERY_TARGET=telegram:omega34  # 推送目标
+CRON_SCHEDULE=0 23 * * *          # 推送时间 (UTC)
+MAX_ITEMS_PER_SOURCE=10            # 每源最大条数
+HOURS_LOOKBACK=28                  # 回溯小时数
+WEB_PORT=8066                      # Web 服务端口
 ```
 
-修改推送目标或时间只需编辑 `.env`，不用改代码。
-
 ## 运行
+
+### Web 界面
+
+```bash
+source venv/bin/activate
+python web_server.py
+# 打开 http://localhost:8066
+```
+
+- 点击「收集信息」按钮抓取最新数据
+- 按分类浏览，按日期切换
+- 数据自动保存到 SQLite
+
+### 命令行
 
 ```bash
 source venv/bin/activate
 python ai_daily_briefing.py
+# 输出: output/briefing_YYYYMMDD.md
 ```
 
-输出保存到 `output/briefing_YYYYMMDD.md`。
+### 查询数据库
+
+```python
+from db import query_articles, get_stats, get_dates
+
+# 按日期/来源/分类查询
+articles = query_articles(date="2026-06-16", source="量子位")
+
+# 统计
+stats = get_stats()
+# → {'total': 55, 'by_source': {...}, 'by_lang': {...}}
+
+# 历史日期
+get_dates()
+# → ['2026-06-16', '2026-06-15', ...]
+```
 
 ## 许可证
 
